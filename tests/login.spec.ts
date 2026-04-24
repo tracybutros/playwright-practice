@@ -6,11 +6,19 @@ test('valid login redirects to /secure', async ({ loginPage, page }) => {
   await expect(page).toHaveURL(/\/secure/);
 });
 
-test('invalid login shows error message', async ({ loginPage }) => {
-  await loginPage.login('baduser', 'badpassword');
-  const error = await loginPage.getErrorMessage();
-  expect(error).toContain('Your username is invalid!');
-});
+const invalidCases = [
+  { username: 'baduser', password: 'SuperSecretPassword!', error: 'Your username is invalid!' },
+  { username: 'tomsmith', password: 'wrongpassword', error: 'Your password is invalid!' },
+  { username: '', password: '', error: 'Your username is invalid!' },
+];
+
+for (const { username, password, error } of invalidCases) {
+  test(`invalid login: ${username || '(empty)'}`, async ({ loginPage }) => {
+    await loginPage.login(username, password);
+    const msg = await loginPage.getErrorMessage();
+    expect(msg).toContain(error);
+  });
+}
 
 test('get header text after login', async ({ loginPage, page }) => {
   await loginPage.login('tomsmith', 'SuperSecretPassword!');
